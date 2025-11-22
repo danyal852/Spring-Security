@@ -3,6 +3,8 @@ package com.authservice.controller;
 import com.authservice.dto.APIResponse;
 import com.authservice.dto.LoginDto;
 import com.authservice.dto.UserDto;
+import com.authservice.entity.User;
+import com.authservice.repository.UserRepository;
 import com.authservice.service.AuthService;
 import com.authservice.service.JWTService;
 import org.springframework.http.HttpStatus;
@@ -11,10 +13,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/v1/auth")
@@ -22,14 +21,15 @@ public class AuthController {
     private AuthService authService;
     private AuthenticationManager authenticationManager;
     private JWTService jwtService;
+    private UserRepository userRepository;
 
 
 
-    public AuthController(AuthService authService, AuthenticationManager authenticationManager, JWTService jwtService) {
+    public AuthController(AuthService authService, AuthenticationManager authenticationManager, JWTService jwtService, UserRepository userRepository) {
         this.authService = authService;
         this.authenticationManager = authenticationManager;
         this.jwtService = jwtService;
-
+        this.userRepository = userRepository;
     }
 
     @PostMapping("/register")
@@ -60,5 +60,9 @@ public class AuthController {
         response.setData("Invalid username or password");
         response.setStatus(401);
         return new ResponseEntity<>(response, HttpStatusCode.valueOf(response.getStatus()));
+    }
+    @GetMapping("/getuser")
+    public User getUserByName(@RequestParam String username){
+        return userRepository.findByUsername(username);
     }
 }
